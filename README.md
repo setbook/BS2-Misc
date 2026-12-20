@@ -23,6 +23,3 @@
 
 - 加载器：<https://github.com/setbook/BS2-ModLoader>
 
-## License
-
-PolyForm Noncommercial License 1.0.0 — 见 [LICENSE.md](LICENSE.md)。
