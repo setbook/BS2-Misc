@@ -9,4 +9,4 @@
 | `modloader_2026-12-12/` | 12-12 版 `mod_script.rb` |
 | `bs_2026-11/` | 2026-11 的早期脚本（caps / power / fmt / unlock / ce_guard / buffs 等） |
 
-所有 `.rb` 均已去注释。
+> ⚠️ 废弃（deprecated）存档：早期版本，可能很乱，原封不动保留，仅供查阅，不建议直接使用。
