@@ -5,14 +5,14 @@ end
 
 
 
-
-
-
+# =====================================================
+#  定义所有代码块（保持不变）
+# =====================================================
 
 ORIGINAL_MOD_CODE = <<'RUBY'
 CONAPRO_MODS_HOME = "Mods"
 
-
+# ---- 模组文件重定向：模组自带就优先读模组，缺失则抛错 ----
 module ConaproVFS
   MAP = {}
   DIRS = {}
@@ -153,7 +153,7 @@ if defined?(Dir)
   end
 end
 
-
+# ---- 自动识别并安装「覆盖安装型」模组 ----
 module ConaproAutoInstall
   MARK = "autoinstall.ok"
 
@@ -181,7 +181,7 @@ module ConaproAutoInstall
   STANDARD_DIRS = ["Data", "Graphics", "Audio", "Movies", "System", "Mods",
                    "Font", "UserData", "_MtoolScripts", "event", "Text", "Log"]
 
-  
+  # 把模组自带的额外文件夹复制到游戏根目录
   def self.extras(md)
     Dir.glob("#{md}/*").sort.each do |p|
       next unless File.directory?(p)
@@ -189,7 +189,7 @@ module ConaproAutoInstall
       next if STANDARD_DIRS.include?(n)
       copy_tree(p, n)
     end
-    
+    # 模组声明的必需目录：两个地方都没有就建空目录
     req = File.join(md, "required_dirs.txt")
     if File.exist?(req)
       File.readlines(req).each do |line|
@@ -252,7 +252,7 @@ module ConaproBigMods
        File.directory?(File.join(p, "Audio")))
   end
 
-  
+  # 自动发现所有模组目录（不限个数）
   def self.discovered
     base = "#{CONAPRO_MODS_HOME}/big_mods"
     list = []
@@ -279,7 +279,7 @@ module ConaproBigMods
     (ASSET_CONFLICTS[key] ||= []) << root
   end
 
-  
+  # 启动时把发现的模组和资源冲突写进日志
   def self.report!
     File.open("conapro_merge.log", "a") do |lg|
       mods = roots
@@ -298,7 +298,7 @@ module ConaproBigMods
   rescue
   end
 
-  
+  # Mods/load_order.txt 可按名字指定顺序，没写的排在后面
   def self.roots
     found = discovered
     order_file = "#{CONAPRO_MODS_HOME}/load_order.txt"
@@ -313,7 +313,7 @@ module ConaproBigMods
   end
 end
 
-
+# 三方合并：base=原版，a=已合并结果，b=新模组
 module ConaproMerge
   CONFLICTS = []
 
@@ -325,7 +325,7 @@ module ConaproMerge
     end
   end
 
-  
+  # Mods/merge_overrides.txt：每行 "路径 = 规则"，规则 1/2/max/min/sum
   def self.overrides
     @overrides ||= (begin
       h = {}
@@ -344,7 +344,7 @@ module ConaproMerge
     end)
   end
 
-  
+  # ---- 开关/变量表：逐单元格合并 ----
   def self.merge_table(base, a, b, path)
     xs = [a.xsize, b.xsize, base ? base.xsize : 0].max
     ys = [a.ysize, b.ysize, base ? base.ysize : 0].max
@@ -363,7 +363,7 @@ module ConaproMerge
     out
   end
 
-  
+  # ---- 颜色：逐通道 ----
   def self.merge_color(base, a, b, path)
     out = Color.new
     [:red, :green, :blue, :alpha].each do |ch|
@@ -375,7 +375,7 @@ module ConaproMerge
     out
   end
 
-  
+  # ---- 色调：逐通道 ----
   def self.merge_tone(base, a, b, path)
     out = Tone.new
     [:red, :green, :blue, :gray].each do |ch|
@@ -401,10 +401,10 @@ module ConaproMerge
   end
 
   def self.merge3(base, a, b, path)
-    
+    # nil 表示「本模组没有该项」，不能用来抹掉别的模组
     return a if b.nil?
     return b if a.nil?
-    
+    # 数组必须逐项合并：稀疏模组不能整表替换
     if a.is_a?(Array) && b.is_a?(Array)
       bs = base.is_a?(Array) ? base.size : 0
       n = [a.size, b.size, bs].max
@@ -421,7 +421,7 @@ module ConaproMerge
     return a if eq?(b, base)
     return a if eq?(a, b)
 
-    
+    # 数组：允许两边长度不同，按最大长度逐位合并（支持两边各自新增条目）
     if a.is_a?(Array) && b.is_a?(Array) && (base.nil? || base.is_a?(Array))
       n = [a.size, b.size, base ? base.size : 0].max
       out = []
@@ -434,7 +434,7 @@ module ConaproMerge
       return out
     end
 
-    
+    # RGSS 特殊类型（逐个分量合并，避免整块冲突）
     if defined?(Table) && a.is_a?(Table) && b.is_a?(Table)
       return merge_table(base, a, b, path)
     end
@@ -445,7 +445,7 @@ module ConaproMerge
       return merge_tone(base, a, b, path)
     end
 
-    
+    # 哈希
     if a.is_a?(Hash) && b.is_a?(Hash) && (base.nil? || base.is_a?(Hash))
       out = {}
       keys = a.keys | b.keys
@@ -456,7 +456,7 @@ module ConaproMerge
       return out
     end
 
-    
+    # 同类型对象：按实例变量并集合并
     if !base.nil? && a.class == b.class && b.class == base.class &&
        !a.is_a?(Numeric) && !a.is_a?(String) && !a.is_a?(Symbol) && !a.is_a?(TrueClass) &&
        !a.is_a?(FalseClass) && !a.is_a?(NilClass) && a.respond_to?(:instance_variables)
@@ -478,7 +478,7 @@ def load_data(filename)
   unless defined?(CONAPRO_MODS_HOME) && Dir.exist?(CONAPRO_MODS_HOME)
     return $original_load_data.call(filename)
   end
-  
+  # 显式 Mods/ 路径（加载脚本包）直接读，不参与合并
   if filename.to_s.start_with?("Mods")
     return Marshal.load(File.open(filename, "rb"))
   end
@@ -514,7 +514,7 @@ end
 RUBY
 
 EARLY_MOD_CODE = <<'RUBY'
-
+# 平面格式 mod（dazashu 风格：Mods/<名字>/assets/...）
 module FlatModAssets
   SKIP = %w[big_mods small_mods big_mods_disabled]
   def self.dirs
@@ -538,7 +538,7 @@ module FlatModAssets
   end
 end
 
-
+# 图像搜索模块
 module ImageSearch
   EXTENSIONS = ['.png', '.bmp', '.jpg', '.jpeg', '.gif']
   def self.find_path(filename)
@@ -582,7 +582,7 @@ module ImageSearch
   end
 end
 
-
+# Cache.load_bitmap 别名
 class << Cache
   alias mod_load_bitmap load_bitmap
 
@@ -593,7 +593,7 @@ class << Cache
     mod_load_bitmap(folder_name, filename, hue)
   end
 
-  
+  # 在 mods 目录里找同名图片；找不到返回 nil
   def mod_bitmap(folder_name, filename, hue)
     return nil unless defined?(CONAPRO_MODS_HOME) && Dir.exist?(CONAPRO_MODS_HOME)
     subdir = folder_name.to_s.sub(/\AGraphics\//, '').sub(%r{/+\z}, '')
@@ -634,7 +634,7 @@ class << Cache
     nil
   end
 end
-
+# Audio 模块扩展
 module AudioSearch
   EXTENSIONS = ['.ogg', '.wav', '.mid', '.mp3']
   def self.find_path(name, audio_type)
@@ -696,7 +696,7 @@ module Audio
   end
 end
 
-
+# Bitmap.new 扩展
 class << Bitmap
   alias original_new new
   def new(*args)
@@ -712,7 +712,7 @@ RUBY
 LATE_MOD_CODE = <<'RUBY'
 CONAPRO_MODS_HOME = "Mods"
 
-
+# ===== ModLoader 兼容层（参考 dazashu/Black-Souls-II-Mod-Loader 的 loader.rb）=====
 begin
   module ModLoader
     VERSION = "0.3.0".freeze
@@ -744,7 +744,7 @@ begin
 rescue => e
 end
 
-
+# 小 mod 扫描
 begin
   puts "Conapro ModLoader 正在初始化..."
   begin
@@ -784,7 +784,7 @@ begin
 end
 
 
-
+# ===== 平面格式 mod：Mods/<名字>/main.rb（dazashu 格式）=====
 begin
   if Dir.exist?(CONAPRO_MODS_HOME)
     flat_dirs = Dir.glob("#{CONAPRO_MODS_HOME}/*/").sort.select do |d|
@@ -811,7 +811,7 @@ begin
 rescue => e
 end
 
-
+# 大 Mod 脚本加载
 if defined?(CONAPRO_MODS_HOME) && Dir.exist?(CONAPRO_MODS_HOME)
   big_script_paths = ConaproBigMods.roots.map { |r| File.join(r, "Data", "Scripts.rvdata2") }.select { |f| File.exist?(f) }
   if big_script_paths.size > 0
@@ -854,7 +854,7 @@ if defined?(CONAPRO_MODS_HOME) && Dir.exist?(CONAPRO_MODS_HOME)
             code = Zlib::Inflate.inflate(zlib_code).force_encoding("UTF-8")
             $conapro_script_defs ||= {}
             defs = code.scan(/^\s*def\s+(?:self\.)?([A-Za-z_][A-Za-z0-9_]*[?!]?)/).flatten.uniq
-            
+            # overlay 模式：整包替换型模组，只跳过引导脚本
             if overlay && (name.to_s.empty? || name.to_s == ".rb" || name.to_s == "Main" ||
                            code =~ /rgss_main|SceneManager\.run/)
               File.open("conapro_merge.log", "a") do |lg|
@@ -905,7 +905,7 @@ if defined?(CONAPRO_MODS_HOME) && Dir.exist?(CONAPRO_MODS_HOME)
   end
 end
 
-
+# 音频类的 play 方法别名
 class RPG::BGM < RPG::AudioFile
   alias mod_play play
   def play(pos=0)
@@ -972,9 +972,9 @@ end
 
 RUBY
 
-
-
-
+# =====================================================
+#  最终注入策略：Scene_Title.start 一次性注入（保证标题图像替换成功）
+# =====================================================
 
 
 
@@ -985,7 +985,7 @@ Thread.new do
     File.open("mod_script_trace.log", "a") { |f| f.puts "[#{Time.now.strftime('%H:%M:%S')}] thread: 启动" }
   rescue Exception
   end
-  
+  # 尽早替换 load_data
   begin
     eval(ORIGINAL_MOD_CODE, TOPLEVEL_BINDING)
     File.open("mod_script_trace.log", "a") { |f| f.puts "[#{Time.now.strftime('%H:%M:%S')}] thread: ORIGINAL 完成" }
@@ -997,13 +997,13 @@ Thread.new do
     raise
   end
 
-  
+  # 等待必要的类定义完成
   loop do
     break if Object.const_defined?(:Graphics) && Object.const_defined?(:Scene_Base) && Object.const_defined?(:Scene_Title)
     Thread.pass
   end
 
-  
+  # 重开 Scene_Title 并 Hook start
   begin
     File.open("mod_script_trace.log", "a") { |f| f.puts "[#{Time.now.strftime('%H:%M:%S')}] thread: 开始 hook Scene_Title" }
   rescue Exception
@@ -1023,7 +1023,7 @@ Thread.new do
             File.open("mod_script_trace.log", "a") { |f| f.puts "[#{Time.now.strftime('%H:%M:%S')}] start: LATE 完成" }
           rescue Exception
           end
-          
+          # 字体预热：mkxp-z 3.x 首帧字体纹理未就绪会导致标题空白，先画一次强制加载
           begin
             _warm = Bitmap.new(16, 16)
             _warm.draw_text(0, 0, 16, 16, "字", 0)

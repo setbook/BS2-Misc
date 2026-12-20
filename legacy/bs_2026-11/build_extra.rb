@@ -23,13 +23,13 @@ files.each do |f|
   puts "#{f}: 冷狐独有 #{uniq_idx.size} 个 (原版#{game.size} / 冷狐#{cold.size})"
 end
 
-
+# 构建稀疏数据并做依赖闭包
 out = {}
 added.each do |f, idxs|
   cold = L("#{COLD}/#{f}.rvdata2")
   arr = Array.new(cold.size)
   idxs.each { |i| arr[i] = Marshal.load(Marshal.dump(cold[i])) }
-  
+  # 去广告
   arr.compact.each do |o|
     d = iv(o, :@description)
     next unless d.is_a?(String)
@@ -38,7 +38,7 @@ added.each do |f, idxs|
   out[f] = arr
 end
 
-
+# 依赖收集
 need = { "Skills" => [], "States" => [], "Animations" => [] }
 out["Items"].to_a.compact.each do |it|
   (iv(it, :@effects) || []).each do |e|
@@ -62,7 +62,7 @@ end
 need.each_value(&:uniq!)
 need["Animations"].reject! { |x| x.nil? || x == 0 }
 
-
+# 补依赖
 [["Skills", "Skills"], ["States", "States"], ["Animations", "Animations"]].each do |f, key|
   game = L("#{GAME}/#{f}.rvdata2")
   cold = L("#{COLD}/#{f}.rvdata2")

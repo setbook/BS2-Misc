@@ -5,7 +5,7 @@ DST = "/root/workspace/bs/rifle/Data"
 FileUtils.mkdir_p(DST)
 def L(p); raw=File.binread(p); stub_classes(raw); Marshal.load(raw); end
 
-
+# --- 武器：复制一把铳做模板 ---
 wp = L("#{G}/Weapons.rvdata2")
 tmpl = wp.compact.find { |w| w.instance_variable_get(:@wtype_id) == 10 && w.instance_variable_get(:@id) > 1 }
 puts "模板武器: #{tmpl.instance_variable_get(:@name)} id=#{tmpl.instance_variable_get(:@id)}"
@@ -22,9 +22,9 @@ new_w[500] = gun
 File.binwrite("#{DST}/Weapons.rvdata2", Marshal.dump(new_w))
 puts "武器已写入"
 
-
+# --- 技能：10 连击攻击 ---
 sk = L("#{G}/Skills.rvdata2")
-base = sk[1] 
+base = sk[1] # 通常攻撃
 puts "模板技能: #{base.instance_variable_get(:@name)} repeats=#{base.instance_variable_get(:@repeats)}"
 atk = Marshal.load(Marshal.dump(base))
 atk.instance_variable_set(:@id, 996)

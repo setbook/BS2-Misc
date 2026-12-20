@@ -23,7 +23,7 @@ def save_file(name, obj)
   puts "写入 #{name}: #{File.size(File.join(DST, name))} 字节"
 end
 
-
+# 1) 道具 995-999
 items = load_file("Items.rvdata2")
 new_items = Array.new(1000)
 (995..999).each { |i| new_items[i] = items[i] }
@@ -32,7 +32,7 @@ new_items.compact.each do |it|
 end
 save_file("Items.rvdata2", new_items)
 
-
+# 2) 技能 997-998
 skills = load_file("Skills.rvdata2")
 new_skills = Array.new(1000)
 (997..998).each { |i| new_skills[i] = skills[i] }
@@ -41,13 +41,13 @@ new_skills.compact.each do |s|
 end
 save_file("Skills.rvdata2", new_skills)
 
-
+# 3) 状态 996-999
 states = load_file("States.rvdata2")
 new_states = Array.new(1000)
 (996..999).each { |i| new_states[i] = states[i] }
 save_file("States.rvdata2", new_states)
 
-
+# 4) 公共事件 998-999，删除广告行(401)
 ev = load_file("CommonEvents.rvdata2")
 new_ev = Array.new(1000)
 GOLD_VAL = 1_000_000_000
@@ -64,10 +64,10 @@ LEVEL_VAL = 500
     par = c.instance_variable_get(:@parameters)
     case code
     when 125
-      
+      # 金币：增加/减少都放大到 10 亿
       par[2] = GOLD_VAL if par[2].is_a?(Numeric) && par[2] > 0
     when 316
-      
+      # 等级：一次 +500 / -500
       par[4] = LEVEL_VAL if par[4].is_a?(Numeric) && par[4] > 0
     when 102
       par[0] = par[0].map { |x| x.to_s.gsub("+99", "+#{LEVEL_VAL}").gsub("-99", "-#{LEVEL_VAL}") }

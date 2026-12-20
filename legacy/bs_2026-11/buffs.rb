@@ -1,4 +1,4 @@
-
+# 作弊道具强化：附身属性暴涨、神药全恢复+不死、技能书多学禁术
 module ConaproBuff
   GROWTH = 999_999
   def self.apply

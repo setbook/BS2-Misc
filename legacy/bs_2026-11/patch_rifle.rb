@@ -2,7 +2,7 @@ require_relative "rgss_stub"
 def L(p); raw=File.binread(p); stub_classes(raw); Marshal.load(raw); end
 P = "/root/workspace/bs/port/Data"
 
-
+# 1) 道具 994：改造套件（effect 44 → 公共事件 997）
 items = L("#{P}/Items.rvdata2")
 tmpl = items.compact.first
 kit = Marshal.load(Marshal.dump(tmpl))
@@ -23,7 +23,7 @@ items[994] = kit
 File.binwrite("#{P}/Items.rvdata2", Marshal.dump(items))
 puts "道具 994 已加入"
 
-
+# 2) 公共事件 997：强化脚本
 ev = L("#{P}/CommonEvents.rvdata2")
 e = ev[999] || ev.compact.first
 newev = Marshal.load(Marshal.dump(e))
@@ -33,7 +33,7 @@ cmd = ->(code, indent, params) { c = RPG::EventCommand.new; c.instance_variable_
 list = [
   cmd.call(101, 0, ["", 0, 0, 2]),
   cmd.call(355, 0, ["a = $game_party.members[0]\nif a && ConaproRifle.rifle_equipped?(a)\n  lv = ConaproRifle.upgrade(a)\n  $game_variables[900] = lv\nelse\n  $game_variables[900] = 0\nend"]),
-  cmd.call(121, 0, [1, 1, 0]),  
+  cmd.call(121, 0, [1, 1, 0]),  # 占位，保持结构
   cmd.call(0, 0, []),
 ]
 newev.instance_variable_set(:@list, list)

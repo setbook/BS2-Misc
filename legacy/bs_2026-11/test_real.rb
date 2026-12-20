@@ -1,4 +1,4 @@
-
+# 桩类：让真实 rvdata2 能加载
 def stub_classes(path)
   File.binread(path).scan(/RPG::[A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)*/).uniq.each do |name|
     mod = Object

@@ -15,7 +15,7 @@ avail = ->(f, id) { sets[f][:game][id] || sets[f][:port][id] }
 
 need_skills = []; need_states = []; need_items = []
 
-
+# 道具效果引用
 (995..999).each do |i|
   it = sets["Items"][:cold][i] or next
   (iv(it, :@effects) || []).each do |e|
@@ -26,7 +26,7 @@ need_skills = []; need_states = []; need_items = []
     end
   end
 end
-
+# 技能效果引用
 [996, 997, 998, 999].each do |i|
   sk = sets["Skills"][:cold][i] or next
   (iv(sk, :@effects) || []).each do |e|
@@ -37,7 +37,7 @@ end
   end
   an = iv(sk, :@animation_id)
 end
-
+# 状态特征引用
 (996..999).each do |i|
   st = sets["States"][:cold][i] or next
   (iv(st, :@features) || []).each do |f|

@@ -16,8 +16,8 @@ total = 0
     na = iv(a[i], :@name).to_s
     nb = iv(b[i], :@name).to_s
     next if na == nb || nb.empty?
-    obj = Marshal.load(Marshal.dump(a[i]))  
-    obj.instance_variable_set(:@name, nb)   
+    obj = Marshal.load(Marshal.dump(a[i]))  # 保留原版数值
+    obj.instance_variable_set(:@name, nb)   # 只换名字
     arr[i] = obj
     cnt += 1
   end

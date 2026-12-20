@@ -1,4 +1,4 @@
-
+# 突击步枪系统：10连击 / 弹量 / 换弹 / 压制敌方行动值 / 15级强化
 module ConaproRifle
   WEAPON_ID = 500
   SKILL_ID  = 996
@@ -22,7 +22,7 @@ module ConaproRifle
     level >= 10 ? 1 : 2
   end
 
-  
+  # 伤害倍率：随等级大幅提升
   def self.mult(actor)
     lv = actor.respond_to?(:id) ? level(actor) : 1
     1.0 + 0.22 * (lv - 1) + (lv >= 15 ? 2.0 : 0.0)
@@ -37,7 +37,7 @@ module ConaproRifle
     rifle_equipped?(actor) && item.is_a?(RPG::Skill) && item.id == SKILL_ID
   end
 
-  
+  # 全队有人在用突击步枪且还有子弹 → 敌人不长 AP
   def self.suppressing?
     return false unless $game_party
     $game_party.members.any? do |a|
@@ -59,7 +59,7 @@ module ConaproRifle
   end
 end
 
-
+# ---- 攻击拦截：弹量/换弹 ----
 if defined?(Scene_Battle)
   class Scene_Battle
     unless method_defined?(:conapro_rifle_use_item)
@@ -92,7 +92,7 @@ if defined?(Scene_Battle)
   end
 end
 
-
+# ---- 敌方 AP 压制 ----
 if defined?(Game_Battler)
   class Game_Battler
     unless method_defined?(:conapro_rifle_ap_gain)
@@ -107,7 +107,7 @@ if defined?(Game_Battler)
   end
 end
 
-
+# ---- 15级必中 ----
 if defined?(Game_Battler)
   class Game_Battler
     unless method_defined?(:conapro_rifle_item_eva)

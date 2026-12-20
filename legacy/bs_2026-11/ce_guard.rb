@@ -1,4 +1,4 @@
-
+# 防御补丁：公共事件缺失时不再崩溃，只记录并跳过
 if defined?(Game_Interpreter)
   class Game_Interpreter
     unless method_defined?(:conapro_ce_guard)

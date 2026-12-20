@@ -1,4 +1,4 @@
-
+# 解除职业学习的等级限制：任何等级都能学会全部职业技能
 module ConaproUnlock
   def self.learn_all(actor)
     cid = actor.instance_variable_get(:@class_id)
@@ -20,8 +20,8 @@ if defined?(Game_Actor)
       alias conapro_unlock_init_skills init_skills
     end
     def init_skills
-      conapro_unlock_init_skills   
-      ConaproUnlock.learn_all(self) 
+      conapro_unlock_init_skills   # 先按原逻辑初始化
+      ConaproUnlock.learn_all(self) # 再把等级不够的也补上
     end
   end
 end

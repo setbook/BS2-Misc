@@ -1,4 +1,4 @@
-
+# 上限解放 v4：仅主角享受全部强化，其他队员保持原版
 module ConaproCaps
   HERO_ID   = 2
 
@@ -6,12 +6,12 @@ module ConaproCaps
   MAX_ITEMS = 99_999
   MAX_LEVEL = 99_999
 
-  
+  # 主角：原版 ×100
   HERO_HP  = 9_999_999_900
   HERO_MP  = 999_999_900
   HERO_OTH = 9_999_900
 
-  
+  # 其他人：保持原版
   N_HP  = 999_999
   N_MP  = 9_999
   N_OTH = 999

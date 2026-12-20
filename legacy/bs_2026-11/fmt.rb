@@ -1,4 +1,4 @@
-
+# 大数字显示格式化：状态窗口的经验值用「万/亿」显示
 module ConaproFmt
   def self.num(n)
     n = n.to_i
