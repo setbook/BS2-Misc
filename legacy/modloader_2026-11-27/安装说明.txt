@@ -1,0 +1,29 @@
+Black Souls 专用模组加载器（独立包）
+
+【安卓 / MTool】
+  1. 把整个文件夹放到手机里任意位置
+  2. 用 Termux 执行（路径换成你的游戏目录）：
+       sh install-android.sh "/sdcard/Download/DSH-Go/BSmod/black souls"
+       sh install-android.sh "/sdcard/Download/DSH-Go/BSmod/black souls 2"
+  3. 启动游戏
+
+  卸载：把游戏目录的 mkxp.json.bak 改回 mkxp.json，
+        并删除游戏目录的 mod_script.rb
+
+【Windows】
+  把 winmm.dll、winmm_orig.dll、mod_script.rb 三个文件
+  复制到游戏根目录（和 Game.exe 同级），原有 winmm.dll 先备份。
+
+【之后怎么用】
+  模组放 游戏目录/Mods/big_mods/01_名字/Data/Scripts.rvdata2
+  数量不限；文件夹名前加 ! 可临时禁用
+  顺序写在 游戏目录/Mods/load_order.txt
+
+【日志】
+  游戏目录下 conapro_merge.log、big_mod_load.log
+
+【本包包含】
+  mod_script.rb      加载器（专用版）
+  install-android.sh 安卓安装脚本
+  winmm.dll          Windows 代理
+  winmm_orig.dll     Windows 原版 winmm

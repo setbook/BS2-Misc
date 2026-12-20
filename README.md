@@ -9,6 +9,7 @@
 | `modloader/` | Conapro ModLoader（ruby18 / ruby19 / ruby31 三版 + 安装脚本 + bootstrap + 配套模组菜单） |
 | `packages/` | `conapro-modloader-安装包.zip`（PC / Wine 一键安装包） |
 | `docs/` | 安装说明 |
+| `legacy/` | 早期源码存档（最老的 ModLoader 与 11 月脚本） |
 
 ## 快速开始
 
